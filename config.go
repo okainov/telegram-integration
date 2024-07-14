@@ -17,6 +17,7 @@ type Config struct {
 	BotProxyAddr     string `env:"BOT_PROXY_ADDR"`
 	Data             string `env:"DATA"`
 	AllowedUsernames string `env:"ALLOWED_USERNAMES"`
+	AccessToken string `env:"ACCESS_TOKEN"`
 }
 
 func getConfigFromEnv() (*Config, error) {
