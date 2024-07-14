@@ -44,6 +44,12 @@ func run() int {
 		slog.Error("failed to open data file", slog.Any("err", err))
 		return 1
 	}
+	if cfg.AccessToken != "" {
+		if err := data.SetAccessToken(cfg.AccessTokenUserID, cfg.AccessToken); err != nil {
+			slog.Error("failed to save configured access token", slog.Any("err", err))
+			return 1
+		}
+	}
 	service, err := bot.New(bot.Options{
 		Token:            cfg.BotToken,
 		ServerURL:        cfg.BotProxyAddr,

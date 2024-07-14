@@ -32,6 +32,7 @@ DATA=data.txt
 - `BOT_PROXY_ADDR`: Optional alternative Telegram API server URL (leave empty if not needed). This is not an HTTP CONNECT proxy.
 - `ALLOWED_USERNAMES`: Optional comma-separated list of allowed usernames (without @ symbol)
 - `DATA`: Token binding file, defaulting to `data.txt` for binaries and `/data/data.txt` inside the container. Its parent directory must be writable. Persist this file across upgrades and keep it private: it contains Memos access tokens. It holds one JSON object per user. Files written by versions before Spaces support are read as before and converted on the next change, so downgrading after that point requires every user to send `/start` again.
+- `ACCESS_TOKEN`: Optional `telegram_user_id:access_token` binding applied and saved at startup. It replaces that user's stored token on every restart; keep the environment variable private.
 
 ### Username Restrictions
 

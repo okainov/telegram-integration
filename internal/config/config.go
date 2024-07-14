@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"io/fs"
 	"os"
+	"strconv"
 	"strings"
 
 	"github.com/joho/godotenv"
@@ -29,6 +30,9 @@ type Config struct {
 	// AllowedUsernames lists lowercase Telegram usernames allowed to use the
 	// bot (ALLOWED_USERNAMES, comma-separated). Empty allows everyone.
 	AllowedUsernames []string
+	// AccessToken binds a Telegram user to a Memos token at startup.
+	AccessToken string
+	AccessTokenUserID int64
 }
 
 // Load reads the configuration from the environment, after loading a .env
@@ -63,6 +67,18 @@ func FromEnv(getenv func(string) string) (*Config, error) {
 	}
 	if cfg.DataPath == "" {
 		cfg.DataPath = DefaultDataPath
+	}
+	if raw := getenv("ACCESS_TOKEN"); raw != "" {
+		id, token, ok := strings.Cut(raw, ":")
+		if !ok || token == "" {
+			return nil, errors.New("ACCESS_TOKEN must have the format telegram_user_id:access_token")
+		}
+		userID, err := strconv.ParseInt(id, 10, 64)
+		if err != nil || userID <= 0 {
+			return nil, errors.New("ACCESS_TOKEN must contain a positive Telegram user ID")
+		}
+		cfg.AccessTokenUserID = userID
+		cfg.AccessToken = token
 	}
 	return cfg, nil
 }
