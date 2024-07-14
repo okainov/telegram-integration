@@ -13,6 +13,7 @@ type Config struct {
 	ServerAddr string `env:"SERVER_ADDR,required"`
 	BotToken   string `env:"BOT_TOKEN,required"`
 	Data       string `env:"DATA"`
+	AccessToken string `env:"ACCESS_TOKEN"`
 }
 
 func getConfigFromEnv() (*Config, error) {
