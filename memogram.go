@@ -184,6 +184,16 @@ func extractDateAndCreateTimestamp(s string) (*timestamppb.Timestamp, error) {
 	return timestamp, nil
 }
 
+func (s *Service) getMemosUrl() string {
+	url := s.config.ServerAddr
+	url = strings.TrimPrefix(url, "dns:")
+	// Compile regex to match ":<any numbers>"
+	re := regexp.MustCompile(`:\d+`)
+
+	// Transform to proper URL
+	return "https://" + re.ReplaceAllString(url, "")
+}
+
 func (s *Service) handler(ctx context.Context, b *bot.Bot, m *models.Update) {
 	// Defensive nil checks
 	if s == nil || s.config == nil {
