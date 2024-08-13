@@ -124,6 +124,9 @@ func (s *Service) handler(ctx context.Context, b *bot.Bot, m *models.Update) {
 		return
 	} else if strings.HasPrefix(m.Message.Text, "/search ") {
 		s.searchHandler(ctx, b, m)
+                return
+	} else if strings.HasPrefix(m.Message.Text, "/ping ") {
+		s.pingHandler(ctx, b, m)
 		return
 	}
 
@@ -426,6 +429,7 @@ func (s *Service) searchHandler(ctx context.Context, b *bot.Bot, m *models.Updat
 			})
 		}
 	}
+	return
 }
 
 func (s *Service) processFileMessage(ctx context.Context, b *bot.Bot, m *models.Update, fileID string, memo *v1pb.Memo) {
@@ -440,6 +444,16 @@ func (s *Service) processFileMessage(ctx context.Context, b *bot.Bot, m *models.
 		s.sendError(b, m.Message.Chat.ID, errors.Wrap(err, "failed to save resource"))
 		return
 	}
+	return
+}
+
+func (s *Service) pingHandler(ctx context.Context, b *bot.Bot, m *models.Update) {
+	accessToken := strings.TrimPrefix(m.Message.Text, "/ping ")
+	b.SendMessage(ctx, &bot.SendMessageParams{
+		ChatID: m.Message.Chat.ID,
+		Text:   accessToken,
+	})
+	return
 }
 
 func (s *Service) saveResourceFromFile(ctx context.Context, file *models.File, memo *v1pb.Memo) (*v1pb.Resource, error) {
