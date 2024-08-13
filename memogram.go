@@ -5,6 +5,8 @@ import (
 	"encoding/base64"
 	"errors"
 	"fmt"
+	"google.golang.org/protobuf/types/known/fieldmaskpb"
+	"google.golang.org/protobuf/types/known/timestamppb"
 	"io"
 	"log/slog"
 	"net/http"
@@ -155,6 +157,33 @@ func (s *Service) handleMemoCreation(ctx context.Context, client *MemosClient, m
 	return memo, nil
 }
 
+func extractDateAndCreateTimestamp(s string) (*timestamppb.Timestamp, error) {
+	// Define a regex pattern to match a date in the format dd.MM.yyyy at the start of the string
+	datePattern := `^(\d{2})\.(\d{2})\.(\d{4})`
+	re := regexp.MustCompile(datePattern)
+
+	// Check if the string starts with a date
+	matches := re.FindStringSubmatch(s)
+	if len(matches) != 4 {
+		return nil, fmt.Errorf("no valid date found at the start of the string")
+	}
+
+	// Extract the day, month, and year from the matches
+	day := matches[1]
+	month := matches[2]
+	year := matches[3]
+
+	// Parse the extracted date into a time.Time object
+	parsedDate, err := time.Parse("02.01.2006", fmt.Sprintf("%s.%s.%s", day, month, year))
+	if err != nil {
+		return nil, fmt.Errorf("failed to parse date: %v", err)
+	}
+
+	// Convert the time.Time object into a google.protobuf.Timestamp
+	timestamp := timestamppb.New(parsedDate)
+	return timestamp, nil
+}
+
 func (s *Service) handler(ctx context.Context, b *bot.Bot, m *models.Update) {
 	// Defensive nil checks
 	if s == nil || s.config == nil {
@@ -266,6 +295,27 @@ func (s *Service) handler(ctx context.Context, b *bot.Bot, m *models.Update) {
 		})
 		return
 	}
+
+	timestamp, err := extractDateAndCreateTimestamp(content)
+        if err == nil {
+                memo.CreateTime = timestamp
+                updateMask := &fieldmaskpb.FieldMask{
+                        Paths: []string{"create_time"},
+                }
+                new_memo, err := s.client.MemoService.UpdateMemo(ctx, &v1pb.UpdateMemoRequest{
+                        Memo:       memo,
+                        UpdateMask: updateMask,
+                })
+                if err != nil {
+                        slog.Error("failed to update date for memo", slog.Any("err", err))
+                        b.SendMessage(ctx, &bot.SendMessageParams{
+                                ChatID: m.Message.Chat.ID,
+                                Text:   "Failed to update date for memo",
+                        })
+                        return
+                }
+                memo = new_memo
+        }
 
 	var fileID string
 	switch {
