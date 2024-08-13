@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/go-telegram/bot/models"
 
@@ -118,6 +119,45 @@ func methods(calls []telegramCall) string {
 		names = append(names, call.method)
 	}
 	return strings.Join(names, ",")
+}
+
+func TestMessageDateSetsMemoCreationTime(t *testing.T) {
+	for _, tc := range []struct {
+		content string
+		want    time.Time
+	}{
+		{"29.02.2024 note", time.Date(2024, 2, 29, 0, 0, 0, 0, time.UTC)},
+		{"29.02.2023 invalid date", time.Time{}},
+		{" 01.01.2024 not at start", time.Time{}},
+		{"ordinary note", time.Time{}},
+	} {
+		t.Run(tc.content, func(t *testing.T) {
+			fake := &spaceMemos{}
+			s, tg, _ := newSpaceService(t, fake)
+			send(s, tg, textMessage(1, tc.content))
+			if len(fake.created) != 1 || fake.created[0].Content != tc.content || !fake.created[0].CreateTime.Equal(tc.want) {
+				t.Fatalf("created memos: %+v; want content %q and time %v", fake.created, tc.content, tc.want)
+			}
+		})
+	}
+}
+
+func TestMessageDateSurvivesRejectedSpace(t *testing.T) {
+	fake := &spaceMemos{createStatus: func(m memosapi.Memo) int {
+		if m.Space != "" {
+			return http.StatusForbidden
+		}
+		return 0
+	}}
+	s, tg, data := newSpaceService(t, fake)
+	if err := data.SetDefaultSpace(1, store.Space{Name: "spaces/team"}); err != nil {
+		t.Fatal(err)
+	}
+	send(s, tg, textMessage(1, "01.03.2024 note"))
+	want := time.Date(2024, 3, 1, 0, 0, 0, 0, time.UTC)
+	if len(fake.created) != 2 || !fake.created[0].CreateTime.Equal(want) || !fake.created[1].CreateTime.Equal(want) {
+		t.Fatalf("date lost during retry: %+v", fake.created)
+	}
 }
 
 func TestSpaceCallbackData(t *testing.T) {

@@ -167,16 +167,21 @@ func storedTitle(space store.Space) string {
 // space is returned so that the user can be told.
 func (s *Service) createInDefaultSpace(ctx context.Context, client *memos.Client, userID int64, content string) (*memosapi.Memo, store.Space, error) {
 	space := s.store.DefaultSpace(userID)
+	draft := memosapi.Memo{Content: content, CreateTime: memoCreateTime(content)}
 	if space.Name == "" {
-		memo, err := client.CreateMemo(ctx, memosapi.Memo{Content: content})
+		memo, err := client.CreateMemo(ctx, draft)
 		return memo, store.Space{}, err
 	}
-	memo, err := client.CreateMemo(ctx, memosapi.Memo{Content: content, Space: space.Name, Visibility: memosapi.SPACE})
+	draft.Space = space.Name
+	draft.Visibility = memosapi.SPACE
+	memo, err := client.CreateMemo(ctx, draft)
 	if !memos.RejectsSpace(err) {
 		return memo, store.Space{}, err
 	}
 	slog.Warn("default space rejected, saving the memo without it", slog.String("space", space.Name), slog.Any("err", err))
-	memo, err = client.CreateMemo(ctx, memosapi.Memo{Content: content})
+	draft.Space = ""
+	draft.Visibility = ""
+	memo, err = client.CreateMemo(ctx, draft)
 	if err != nil {
 		return nil, store.Space{}, err
 	}

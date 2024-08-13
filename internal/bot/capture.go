@@ -4,6 +4,8 @@ import (
 	"context"
 	"fmt"
 	"log/slog"
+	"regexp"
+	"time"
 
 	"github.com/go-telegram/bot"
 	"github.com/go-telegram/bot/models"
@@ -12,6 +14,20 @@ import (
 	"github.com/usememos/memogram/internal/memosapi"
 	"github.com/usememos/memogram/internal/store"
 )
+
+var leadingDate = regexp.MustCompile(`^\d{2}\.\d{2}\.\d{4}`)
+
+func memoCreateTime(content string) time.Time {
+	date := leadingDate.FindString(content)
+	if date == "" {
+		return time.Time{}
+	}
+	parsed, err := time.Parse("02.01.2006", date)
+	if err != nil {
+		return time.Time{}
+	}
+	return parsed
+}
 
 // handleMessage saves a message that is not a command as a memo, in the
 // sender's default space if they chose one, uploads its file, and replies

@@ -62,6 +62,9 @@ Memogram uses Memos' HTTP REST API. It calls the unversioned `/api` endpoints, s
 
 ## Usage
 
+Messages starting with a valid date in `DD.MM.YYYY` format are saved with that
+date as their creation time (midnight UTC). The date remains in the content.
+
 ### Starting the Service
 
 #### Starting with binary
