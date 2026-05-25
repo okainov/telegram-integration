@@ -89,7 +89,7 @@ func NewService() (*Service, error) {
 				slog.Error("failed to parse userID to int64", slog.String("userID", userIDStr))
 				return nil, err
 			}
-			userAccessTokenCache.Store(userID, accessToken)
+			s.store.SetUserAccessToken(userID, accessToken)
 			slog.Info("load accessToken", slog.Any("userID", userID))
 		}
 	}
