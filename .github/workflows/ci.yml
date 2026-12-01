@@ -70,5 +70,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
+      - run: |
+          docker compose build
+          test "$(docker run --rm memogram-compose-test-memogram --version)" = "memogram unversioned (commit unknown)"
+        env:
+          COMPOSE_PROJECT_NAME: memogram-compose-test
       - run: sh scripts/build.sh docker -t memogram:ci
       - run: python3 scripts/test-container.py memogram:ci

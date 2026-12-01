@@ -112,6 +112,11 @@ cp .env.example .env
 sh scripts/build.sh compose up -d --build
 ```
 
+You can also use `docker compose up -d --build` directly. Without
+`MEMOGRAM_VERSION` and `MEMOGRAM_COMMIT`, that build reports its version as
+`unversioned` and its commit as `unknown`. The build script supplies Git
+metadata automatically.
+
 Compose supplies `DATA=/data/data.txt`, retains bindings in `memogram-data`, and configures `host.docker.internal` for connecting to Memos on the host. Use `SERVER_ADDR=http://host.docker.internal:5230` for that setup, or your instance's HTTPS URL.
 
 Update with `git pull --ff-only` followed by `sh scripts/build.sh compose up -d --build`. `docker compose down` preserves bindings; `docker compose down -v` removes them.

@@ -41,7 +41,7 @@ func resolveBuild(version, commit string, settings []debug.BuildSetting) (string
 }
 
 func Validate() error {
-	if !buildVersion.MatchString(Version) {
+	if Version != "unversioned" && !buildVersion.MatchString(Version) {
 		return fmt.Errorf("invalid build version %q: build with scripts/build.sh or inject internal/version.Version as YY.MM.N[-rc.K] or YY.MM.D-dev.<sha7>", Version)
 	}
 	return nil

@@ -8,7 +8,12 @@ ARG TARGETOS=linux
 ARG TARGETARCH
 ARG VERSION
 ARG COMMIT
-RUN test -n "$VERSION" && test -n "$COMMIT" && \
+RUN if [ -z "$VERSION" ] && [ -z "$COMMIT" ]; then \
+      echo "Building without Git metadata: version and commit will be unversioned/unknown" >&2; \
+      VERSION=unversioned; COMMIT=unknown; \
+    elif [ -z "$VERSION" ] || [ -z "$COMMIT" ]; then \
+      echo "VERSION and COMMIT must be supplied together" >&2; exit 1; \
+    fi && \
     CGO_ENABLED=0 GOOS=${TARGETOS} GOARCH=${TARGETARCH} go build -trimpath \
     -ldflags="-s -w -X github.com/usememos/memogram/internal/version.Version=${VERSION} -X github.com/usememos/memogram/internal/version.Commit=${COMMIT}" \
     -o /memogram ./cmd/memogram && /memogram --version

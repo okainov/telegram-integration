@@ -14,6 +14,7 @@ func TestValidate(t *testing.T) {
 	}{
 		{"26.10.0", true}, {"26.10.1", true}, {"26.01.0", true}, {"27.12.12-rc.3", true},
 		{"26.10.15-dev.abcdef0", true}, {"26.01.1-dev.abcdef0", true},
+		{"unversioned", true},
 		{"", false}, {"v26.10.0", false}, {"v0.5.0", false}, {"26.10", false},
 		{"26.00.0", false}, {"26.13.0", false}, {"26.1.0", false}, {"26.10.01", false},
 		{"26.10.0-rc.0", false}, {"26.10.0-rc.01", false}, {"26.10.0-beta.1", false},
