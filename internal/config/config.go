@@ -31,7 +31,7 @@ type Config struct {
 	// bot (ALLOWED_USERNAMES, comma-separated). Empty allows everyone.
 	AllowedUsernames []string
 	// AccessToken binds a Telegram user to a Memos token at startup.
-	AccessToken string
+	AccessToken       string
 	AccessTokenUserID int64
 }
 

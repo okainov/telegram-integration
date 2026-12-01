@@ -55,30 +55,30 @@ func TestFromEnvKeepsDataPath(t *testing.T) {
 	if err != nil || cfg.DataPath != "/data/data.txt" || cfg.AllowedUsernames != nil {
 		t.Fatalf("got %+v, %v", cfg, err)
 	}
+}
 
-	func TestFromEnvAccessToken(t *testing.T) {
-		for _, tc := range []struct {
-			name, value string
-			wantErr     bool
-		}{
-			{"valid", "42:secret:extra", false},
-			{"missing separator", "secret", true},
-			{"missing token", "42:", true},
-			{"invalid user", "abc:secret", true},
-			{"zero user", "0:secret", true},
-		} {
-			t.Run(tc.name, func(t *testing.T) {
-				cfg, err := FromEnv(env(map[string]string{"SERVER_ADDR": "localhost", "BOT_TOKEN": "t", "ACCESS_TOKEN": tc.value}))
-				if tc.wantErr {
-					if err == nil || !strings.Contains(err.Error(), "ACCESS_TOKEN") || strings.Contains(err.Error(), "secret") {
-						t.Fatalf("got error %v", err)
-					}
-					return
+func TestFromEnvAccessToken(t *testing.T) {
+	for _, tc := range []struct {
+		name, value string
+		wantErr     bool
+	}{
+		{"valid", "42:secret:extra", false},
+		{"missing separator", "secret", true},
+		{"missing token", "42:", true},
+		{"invalid user", "abc:secret", true},
+		{"zero user", "0:secret", true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			cfg, err := FromEnv(env(map[string]string{"SERVER_ADDR": "localhost", "BOT_TOKEN": "t", "ACCESS_TOKEN": tc.value}))
+			if tc.wantErr {
+				if err == nil || !strings.Contains(err.Error(), "ACCESS_TOKEN") || strings.Contains(err.Error(), "secret") {
+					t.Fatalf("got error %v", err)
 				}
-				if err != nil || cfg.AccessTokenUserID != 42 || cfg.AccessToken != "secret:extra" {
-					t.Fatalf("unexpected configuration or error: %v", err)
-				}
-			})
-		}
+				return
+			}
+			if err != nil || cfg.AccessTokenUserID != 42 || cfg.AccessToken != "secret:extra" {
+				t.Fatalf("unexpected configuration or error: %v", err)
+			}
+		})
 	}
 }

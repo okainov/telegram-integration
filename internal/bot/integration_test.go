@@ -205,6 +205,15 @@ func TestMemosIntegration(t *testing.T) {
 		send(t, message(alice, "/search 保存中文"), textMemo.Name+"\n"+content)
 	})
 
+	t.Run("save_dated_memo", func(t *testing.T) {
+		content := "29.02.2024 integration dated memo"
+		memo := savedMemo(t, alice, send(t, message(alice, content), "Content saved"))
+		want := time.Date(2024, 2, 29, 0, 0, 0, 0, time.UTC)
+		if memo.Content != content || !memo.CreateTime.Equal(want) {
+			t.Fatalf("incorrect dated memo: content %q, creation time %v, want %v", memo.Content, memo.CreateTime, want)
+		}
+	})
+
 	for _, tc := range []struct {
 		name, file string
 		caption    bool
